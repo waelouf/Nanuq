@@ -81,7 +81,7 @@ For Docker users specifically: inject one environment variable
 refuses to boot without a valid key protector configured — no silent insecure 
 fallback.
 
-I posted the v2.1 roadmap as a GitHub Discussion if you want to follow along.
+The v2.1 roadmap will be posted as a GitHub Discussion — follow the repo at github.com/waelouf/Nanuq to stay updated.
 
 ---
 
