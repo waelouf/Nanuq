@@ -121,6 +121,7 @@ platform integrations, or the IKeyProtector design for v2.1.
 
 ## Timing Note
 
-This post can go up any time — v2.0.1 is live and the GitHub Discussion is posted.  
-Best timing: same week as the v2.1 GitHub Discussion goes live (more to talk about).  
-Alternatively: v2.1 launch day for maximum momentum.
+This post can go up any time — v2.0.1 is live.  
+⚠️ GitHub Discussion NOT yet posted (CEO-gated, issue 13ef83dd). Line 84 says "will be posted" (future tense) so the post body is safe to publish now.  
+Best timing: same week as the v2.1 GitHub Discussion goes live — more to discuss, and the Discussion link can be added to line 84 before posting.  
+Alternatively: post now as a v2.0.1 post; update with Discussion link when CEO posts it.
