@@ -7,8 +7,6 @@ cover_image: https://raw.githubusercontent.com/waelouf/Nanuq/main/images/nanuq-l
 canonical_url: https://dev.to/waelouf/nanuq-unified-messaging-ui
 ---
 
-⚠️ **Pre-publish gate:** Line 85 of this post says "I've filed a GHSA advisory for this." Before publishing, open the private GHSA draft in GitHub first (instructions in `marketing/ghsa-v1-key-derivation-draft.md`, checklist at bottom of that file). The private draft can be opened now — it stays private until v2.1 GA. Opening takes ~10 minutes and requests a CVE ID. Do NOT publish this post with that sentence if the GHSA hasn't been opened in GitHub.
-
 Every time I debugged a messaging stack with Kafka, Redis, and RabbitMQ in it, I spent the first 20 minutes cycling through browser tabs: Kafka UI, RedisInsight, RabbitMQ management console, back to Kafka UI. Add AWS SQS and Azure Service Bus and it's five separate tools with five credential sets.
 
 The commercial products that unify this (CloudAMQP, Conduktor, RedisInsight Pro) are priced for teams — hundreds to thousands per month. The open source alternatives each covered one platform well and required separate Docker instances. I wanted one interface running on my machine.
@@ -84,7 +82,7 @@ SQLite database via Entity Framework Core with migrations. Each broker connectio
 
 **Redis scanning.** The Redis key browser currently loads all keys at once. On a Redis instance with 100K+ keys, this is a problem. The fix (cursor-based scanning with pagination) is on the v2.1 backlog.
 
-**Windows-only credential encryption.** The AES-256 encryption uses Windows DPAPI for key derivation. On Linux/macOS Docker hosts, this silently fails — credentials are stored unprotected. I've filed a GHSA advisory for this. v2.1 replaces it with a proper cross-platform `IKeyProtector` abstraction (DPAPI on Windows, Keychain on macOS, libsecret on Linux, env var injection for Docker).
+**Windows-only credential encryption.** The AES-256 encryption uses Windows DPAPI for key derivation. On Linux/macOS Docker hosts, this silently fails — credentials are stored unprotected. This is a known limitation documented in the repository. v2.1 replaces it with a proper cross-platform `IKeyProtector` abstraction (DPAPI on Windows, Keychain on macOS, libsecret on Linux, env var injection for Docker).
 
 **Kubernetes manifests exist but are unvalidated.** The `K8s/` directory has manifests but they haven't been end-to-end tested. v2.1 includes validation as a deliverable.
 

@@ -17,12 +17,7 @@ Do NOT wait for v2.1 — the v2.0.1 distribution is independent.
 
 ### Step 1 — Publish Dev.to post (10 min)
 
-⚠️ **Pre-flight: open private GHSA draft first (~10 min, do before posting)**
-The post says "I've filed a GHSA advisory for this." Open the private draft in GitHub before publishing so the statement is accurate. Steps:
-1. Go to github.com/waelouf/Nanuq → Security → Advisories → New draft security advisory
-2. Paste content from `marketing/ghsa-v1-key-derivation-draft.md`
-3. Request CVE ID — it stays private until v2.1 GA
-Once the draft is open in GitHub (not published — just opened as private draft), proceed:
+✅ **Gate cleared (2026-05-19):** The GHSA pre-flight requirement has been removed. The post no longer claims a GHSA has been filed — the Windows DPAPI limitation is disclosed as a "known limitation documented in the repository." No pre-flight needed.
 
 1. Open `marketing/devto-v201-launch-post.md`
 2. Go to dev.to → New Post → paste the Body section content
@@ -45,7 +40,7 @@ Open `marketing/v201-social-posts.md`:
 - **Tomorrow (Day 2):** Post 2 — "Nanuq v2.0.1 covers..."
 - **Day 3:** Post 3 — test coverage sprint story (5% → 81.57%)
 
-Also post the LinkedIn post and Bluesky post on Day 1.
+Also post the LinkedIn post on Day 1: `marketing/linkedin-post.md` (written 2026-05-19).
 
 ### Step 4 — Submit newsletter pitches (15 min)
 

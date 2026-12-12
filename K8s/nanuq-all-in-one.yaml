@@ -1,6 +1,12 @@
 # Nanuq v2.0.0 - All-in-One Kubernetes Deployment
 # This file contains all resources needed to deploy Nanuq to Kubernetes
 #
+# Prerequisite (v2.1+): create the credential-encryption master key Secret first.
+# The backend will not start without it. Keep the key stable and backed up:
+# losing or changing it makes stored credentials unreadable.
+#   kubectl create secret generic nanuq-master-key \
+#     --from-literal=master-key="$(openssl rand -base64 32)"
+#
 # Quick Deploy:
 #   kubectl apply -f nanuq-all-in-one.yaml
 #
@@ -53,6 +59,12 @@ spec:
           value: "5000"
         - name: ASPNETCORE_ENVIRONMENT
           value: "Production"
+        # Credential encryption master key (see "Prerequisite" at the top of this file)
+        - name: NANUQ_MASTER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: nanuq-master-key
+              key: master-key
         resources:
           requests:
             memory: "256Mi"

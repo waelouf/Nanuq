@@ -13,8 +13,7 @@ using Nanuq.Redis.Repository;
 using Nanuq.RabbitMQ.Interfaces;
 using Nanuq.RabbitMQ.Repository;
 using Nanuq.Migrations;
-using Nanuq.Security.Interfaces;
-using Nanuq.Security.Services;
+using Nanuq.Security.Configuration;
 using Nanuq.AWS.SQS.Interfaces;
 using Nanuq.AWS.SQS.Repository;
 using Nanuq.AWS.SNS.Interfaces;
@@ -68,8 +67,9 @@ builder.Services.AddScoped<ISnsManagerRepository, SnsManagerRepository>();
 builder.Services.AddScoped<IServiceBusRepository, ServiceBusRepository>();
 builder.Services.AddScoped<IAzureRepository, AzureRepository>();
 
-// Credential encryption and management
-builder.Services.AddSingleton<ICredentialService, AesCredentialService>();
+// Credential encryption and management — refuses to boot if no key protector
+// is configured (Security:KeyProtector / NANUQ_MASTER_KEY).
+builder.Services.AddNanuqCredentialEncryption(builder.Configuration);
 builder.Services.AddScoped<ICredentialRepository, CredentialRepository>();
 
 // Add services to the container.

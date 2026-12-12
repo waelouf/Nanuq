@@ -405,3 +405,7 @@ Docker/README.md
 docs/**/*
 NUL
 STATUS.md
+
+# Local secrets (credential-encryption master key)
+Docker/.env
+.env
