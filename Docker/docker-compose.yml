@@ -6,6 +6,11 @@ services:
         - nanuq-network
     environment:
         - ASPNETCORE_HTTP_PORTS=5000
+        # Required: base64-encoded 32-byte master key for credential encryption.
+        # Generate once with `openssl rand -base64 32` and keep it stable: losing or
+        # changing it makes stored credentials unreadable. Set it in your shell or in
+        # Docker/.env (git-ignored). The API refuses to start without it.
+        - "NANUQ_MASTER_KEY=${NANUQ_MASTER_KEY:?NANUQ_MASTER_KEY is required - generate one with: openssl rand -base64 32}"
     expose:
       - "5000"
 

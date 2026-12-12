@@ -37,6 +37,11 @@ web (nginx:80) ──→ Serves static Vue.js files
 # Navigate to Docker directory
 cd Docker/
 
+# One-time: create the credential-encryption master key (required since v2.1).
+# Docker/.env is git-ignored. Back this key up: losing or changing it makes
+# stored credentials unreadable.
+echo "NANUQ_MASTER_KEY=$(openssl rand -base64 32)" > .env
+
 # Start all services
 docker-compose up -d
 
@@ -86,6 +91,7 @@ The frontend nginx configuration is located at `src/app/nanuq-app/nginx.conf` an
 The backend service configuration:
 - Runs on port 5000 (internal only)
 - Uses SQLite database at `/app/Database/Nanuq.db`
+- Requires `NANUQ_MASTER_KEY` (base64-encoded 32-byte key) for credential encryption; `docker-compose up` fails with a clear message if it is unset
 - CORS configured to allow all origins
 
 ## Debugging

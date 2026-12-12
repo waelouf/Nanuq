@@ -201,9 +201,10 @@ Follow along and share feedback in the [v2.1 GitHub Discussion](https://github.c
 ```powershell
 git clone git@github.com:waelouf/Nanuq.git
 
-# To run backend
+# To run backend (v2.1+ requires a credential-encryption master key)
 cd .\src\services\Nanuq\Nanuq.WebApi\
 
+$env:NANUQ_MASTER_KEY = [Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
 dotnet run
 
 # To run frontend
@@ -218,6 +219,8 @@ npm run serve
 
 ```powershell
 cd .\Docker\
+# One-time: create the master key (keep it stable and backed up)
+"NANUQ_MASTER_KEY=$([Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)))" | Out-File -Encoding ascii .env
 docker-compose up -d
 ```
 
@@ -226,12 +229,15 @@ docker-compose up -d
 ```powershell
 cd .\K8s
 
+# One-time: create the master key Secret (keep it stable and backed up)
+kubectl create secret generic nanuq-master-key --from-literal=master-key="$([Convert]::ToBase64String([System.Security.Cryptography.RandomNumberGenerator]::GetBytes(32)))"
+
 kubectl apply -f api-server.yaml
 kubectl apply -f nanuq-app.yaml
 
 ```
 
-Or using All in one without clone
+Or using All in one without clone (create the `nanuq-master-key` Secret above first)
 ```powershell
 
 kubectl apply -f https://raw.githubusercontent.com/waelouf/Nanuq/refs/heads/main/K8s/nanuq-all-in-one.yaml

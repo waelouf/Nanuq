@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `Program.cs` now wires credential encryption via `builder.Services.AddNanuqCredentialEncryption(builder.Configuration)` instead of the unconditional `AddSingleton<ICredentialService, AesCredentialService>()`
+- **Breaking (deployment):** the backend now requires a master key. `Docker/docker-compose.yml` passes `NANUQ_MASTER_KEY` through and fails fast if it is unset (set it in the shell or a git-ignored `Docker/.env`); `K8s/api-server.yaml` and `K8s/nanuq-all-in-one.yaml` read it from the `nanuq-master-key` Secret (key `master-key`), which must be created before deploying
 
 ### Fixed
 

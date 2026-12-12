@@ -20,6 +20,13 @@ spec:
         env:
         - name: ASPNETCORE_HTTP_PORTS
           value: "5000"
+        # Credential encryption master key. Create the Secret before deploying:
+        #   kubectl create secret generic nanuq-master-key --from-literal=master-key="$(openssl rand -base64 32)"
+        - name: NANUQ_MASTER_KEY
+          valueFrom:
+            secretKeyRef:
+              name: nanuq-master-key
+              key: master-key
 ---
 apiVersion: v1
 kind: Service
