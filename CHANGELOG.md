@@ -9,35 +9,43 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- **Cross-Platform Credential Encryption (IKeyProtector abstraction)**
-  - Introduced `IKeyProtector` interface replacing the v1 Windows-only DPAPI binding
-  - `DpapiKeyProtector` — Windows DPAPI (unchanged behavior for existing Windows installs)
-  - `KeychainKeyProtector` — macOS Keychain (SecKeychain)
-  - `LibSecretKeyProtector` — Linux libsecret (GNOME Keyring / KDE Wallet)
-  - `EnvelopeKeyProtector` — Docker and Kubernetes: reads master key from `NANUQ_MASTER_KEY` environment variable; application refuses to boot without a valid key protector configured — no silent insecure fallback
-  - Platform auto-detection at startup selects the appropriate protector; explicit override available via `appsettings.json`
+- **AES-256-GCM Authenticated Credential Encryption** (`AesGcmCredentialService`)
+  - Replaces the v1 AES-256-CBC service (`AesCredentialService`) with authenticated encryption (AEAD), closing the tampering/integrity gap of unauthenticated CBC
+  - Versioned ciphertext envelope: `v2$<keyId>$<iv>$<ct>$<tag>` (12-byte GCM nonce, 128-bit tag) embeds the key id so future rotation tooling can route decrypts
+  - Transparent legacy read: ciphertext is auto-detected by the `v2$` prefix; anything else is decrypted with the v1 per-host CBC key derivation, enabling in-place same-host upgrades (new writes are always v2)
 
-- **Migration Command**
-  - `nanuq migrate-credentials` CLI command re-encrypts existing credential store under the new key protector
-  - Required for Windows users upgrading from v2.0.x to v2.1.0 on the same machine
-  - Dry-run mode (`--dry-run`) validates migration before committing
+- **Pluggable Key Protectors (`IKeyProtector` abstraction)**
+  - Introduced the `IKeyProtector` interface (`ProviderName`, `KeyId`, `GetKey()`) — a pluggable source for the 32-byte AES-256 master key, decoupled from the v1 Windows-only DPAPI key derivation
+  - `EnvelopeKeyProtector` — universal protector for Docker / Kubernetes / CI. Reads the master key from `NANUQ_MASTER_KEY` (base64-encoded 32 bytes) or `~/.config/nanuq/master.key` (`$XDG_CONFIG_HOME/nanuq/master.key`), raw 32 bytes. Enforces `0600` file mode on Unix and validates key length eagerly
 
-- **Multi-Architecture Docker Images**
-  - Docker Hub images now built for `linux/amd64` and `linux/arm64`
-  - Single `docker pull mbsoftsystems/nanuq:latest` pulls the correct image for the host architecture
+- **Fail-Fast Encryption Bootstrap** (`AddNanuqCredentialEncryption`)
+  - New DI extension binds the `Security` configuration section (`SecurityOptions`) and resolves the key protector eagerly at startup
+  - No silent insecure fallback: the application refuses to boot when no key protector is configured. `Security:KeyProtector` accepts `auto` (default), `envelope`, `dpapi`, `keychain`, `libsecret`; `MasterKeyFilePath` overrides the envelope key path
+  - `auto` mode selects `EnvelopeKeyProtector` when `NANUQ_MASTER_KEY` or the master key file is present, otherwise aborts start with actionable guidance (`openssl rand -base64 32`)
 
-- **Self-Hosting Documentation**
-  - New `docs/self-hosting-linux.md` — end-to-end Docker Compose setup on Ubuntu/Debian including `NANUQ_MASTER_KEY` generation, systemd service, and nginx reverse proxy
-  - New `docs/self-hosting-macos.md` — Homebrew-based setup with Keychain integration
-  - New `docs/self-hosting-kubernetes.md` — validated K8s manifest deployment with Secret-based key injection
+### Changed
+
+- `Program.cs` now wires credential encryption via `builder.Services.AddNanuqCredentialEncryption(builder.Configuration)` instead of the unconditional `AddSingleton<ICredentialService, AesCredentialService>()`
 
 ### Fixed
 
-- **Linux/macOS Docker deployments no longer silently store credentials unencrypted** — v2.0.x would fall back to unprotected storage on non-Windows hosts without warning; v2.1.0 enforces protector configuration at startup and rejects boot without a valid key protector
+- **Linux/macOS Docker deployments no longer silently store credentials with weak/unauthenticated protection** — v2.0.x fell back to a per-host CBC key on non-Windows hosts without warning; v2.1.0 enforces explicit key-protector configuration at startup and rejects boot without a valid protector
 
 ### Security
 
-- **GHSA advisory published** — Documents the v2.0.x credential encryption weakness on Linux/macOS Docker deployments (CVSS Medium ~5.3, CWE-311/CWE-327). Remediated by v2.1.0 `EnvelopeKeyProtector`. See `SECURITY.md` and the published advisory for full details and migration steps.
+- **GHSA advisory** — Documents the v2.0.x credential encryption weakness on Linux/macOS Docker deployments (CVSS Medium ~5.3, CWE-311/CWE-327). Remediated by the v2.1.0 `EnvelopeKeyProtector` + AES-256-GCM service. See the published advisory for full details and migration steps.
+
+### Planned for v2.1 (not yet implemented)
+
+The following are scaffolded or roadmapped but **not** in this build — `Security:KeyProtector` values `dpapi`/`keychain`/`libsecret` currently throw a clear "not yet implemented" error directing users to `envelope`:
+
+- `DpapiKeyProtector` — Windows DPAPI native protector (MBS-162)
+- `KeychainKeyProtector` — macOS Keychain (MBS-163)
+- `LibSecretKeyProtector` — Linux libsecret / Secret Service (MBS-164)
+- `nanuq migrate-credentials` CLI command (re-encrypt existing store under a new protector, with `--dry-run`)
+- Multi-architecture (`linux/amd64` + `linux/arm64`) Docker Hub images
+- Self-hosting guides: `docs/self-hosting-linux.md`, `docs/self-hosting-macos.md`, `docs/self-hosting-kubernetes.md`
+- The coordinated public GHSA advisory page (published with v2.1 GA; `SECURITY.md` reporting policy is already in the repo)
 
 ---
 

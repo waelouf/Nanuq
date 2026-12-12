@@ -18,7 +18,7 @@ With **enterprise-grade security** featuring AES-256 encrypted credential storag
 Nanuq 2.0 represents a major milestone with enterprise-grade features and expanded cloud platform support:
 
 - **☁️ Cloud Platform Integration** - Complete AWS (SQS/SNS) and Azure Service Bus support with multi-region deployment across 15 AWS and 30+ Azure regions
-- **🔒 Enterprise Security** - AES-256 encrypted credential storage with DPAPI key derivation, secure credential management API, and automatic credential detection
+- **🔒 Enterprise Security** - AES-256-GCM authenticated credential encryption with a pluggable key protector (`NANUQ_MASTER_KEY` env var or `master.key` file; transparent read of legacy v1 ciphertext), secure credential management API, and automatic credential detection
 - **📊 Unified Dashboard** - Real-time metrics and monitoring across all 5 platforms (Kafka, Redis, RabbitMQ, AWS, Azure) with environment breakdown and health indicators
 - **📝 Activity Tracking & Audit** - Complete audit trail with 24+ activity types, advanced filtering, date range selection, and CSV/JSON export capabilities
 - **🏢 Multi-Environment Management** - Built-in support for Development, Staging, and Production environments with color-coded badges and filtering
@@ -29,13 +29,13 @@ Nanuq 2.0 represents a major milestone with enterprise-grade features and expand
 
 **Next: v2.1 — Cross-Platform Encryption & Self-Host Anywhere** (target June 30, 2026)
 
-v2.1 removes the Windows-DPAPI dependency and adds native Linux and macOS self-hosting support via AES-GCM encryption with OS keyring providers (Windows DPAPI, macOS Keychain, Linux libsecret/D-Bus). K8s deployments gain envelope key protection with Secret-mounted master keys.
+v2.1 replaces the v1 Windows-only DPAPI-derived AES-CBC scheme with **AES-256-GCM** authenticated encryption behind a pluggable key-protector abstraction. A universal **envelope key protector** (`NANUQ_MASTER_KEY` env var or a `master.key` file) gives Linux, macOS, Docker, and Kubernetes a day-one self-hosting path — with no silent insecure fallback (the app refuses to boot without a configured key source). OS-native protectors (Windows DPAPI, macOS Keychain, Linux libsecret) follow as fast-follows.
 
 Follow along and share feedback in the [v2.1 GitHub Discussion](https://github.com/waelouf/Nanuq/discussions/1).
 
 | Version | Theme | Target |
 |---|---|---|
-| **v2.1** | Cross-platform encryption (DPAPI removal, AES-GCM, OS keyring) | **2026-06-30** |
+| **v2.1** | Cross-platform encryption (AES-256-GCM, pluggable key protectors, envelope key for Docker/K8s) | **2026-06-30** |
 | v2.2 | OpenTelemetry observability across all transports | Q3 2026 |
 | v2.3+ | Kafka real-time browse, Redis Pub/Sub, Azure Event Hub — ordered by community vote | Q4 2026 |
 
